@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/emersion/go-vcard"
 )
@@ -274,36 +275,72 @@ func (c Contact) NextBirthday(day time.Time) (time.Time, int, bool) {
 	return next, age, true
 }
 
-// sortKey orders the list: by last name or first name, as Contacts does.
+// sortKey orders the list: by last name or first name, as Contacts does;
+// a name part that does not start with a letter ("(Amir)") is not sorted by.
 func (c Contact) sortKey(byLast bool) string {
 	k := c.Name
-	if byLast && c.Last != "" && !c.IsCompany {
+	switch {
+	case c.IsCompany:
+	case byLast && startsWithLetter(c.Last):
 		k = c.Last + " " + c.First
-	} else if !byLast && c.First != "" && !c.IsCompany {
+	case !byLast && startsWithLetter(c.First):
+		k = c.First + " " + c.Last
+	case startsWithLetter(c.First):
 		k = c.First + " " + c.Last
 	}
 	return strings.ToLower(strings.TrimSpace(k))
 }
 
-// Initials are what the card shows without a photo.
+func startsWithLetter(s string) bool {
+	for _, r := range strings.TrimSpace(s) {
+		return unicode.IsLetter(r)
+	}
+	return false
+}
+
+// bucket puts Latin letters first, then other scripts, then the rest (#),
+// as Contacts lists them.
+func bucket(key string) int {
+	for _, r := range key {
+		switch {
+		case r < 0x250 && unicode.IsLetter(r):
+			return 0
+		case unicode.IsLetter(r):
+			return 1
+		}
+		return 2
+	}
+	return 2
+}
+
+// Initials are what the card shows without a photo: the first letters.
 func (c Contact) Initials() string {
-	pick := func(s string) string {
+	first := func(s string) string {
 		for _, r := range s {
-			return strings.ToUpper(string(r))
+			if unicode.IsLetter(r) {
+				return strings.ToUpper(string(r))
+			}
 		}
 		return ""
 	}
-	if !c.IsCompany && (c.First != "" || c.Last != "") {
-		return pick(c.First) + pick(c.Last)
+	if !c.IsCompany && (startsWithLetter(c.First) || startsWithLetter(c.Last)) {
+		if i := first(c.First) + first(c.Last); i != "" {
+			return i
+		}
 	}
-	f := strings.Fields(c.Name)
-	switch len(f) {
-	case 0:
-		return "?"
-	case 1:
-		return pick(f[0])
+	var out string
+	for _, w := range strings.Fields(c.Name) {
+		if l := first(w); l != "" {
+			out += l
+		}
 	}
-	return pick(f[0]) + pick(f[len(f)-1])
+	switch r := []rune(out); {
+	case len(r) == 0:
+		return "#"
+	case len(r) > 2:
+		return string(r[0]) + string(r[len(r)-1])
+	}
+	return out
 }
 
 // --- writing ---------------------------------------------------------------------

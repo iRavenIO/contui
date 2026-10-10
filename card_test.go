@@ -128,3 +128,15 @@ func TestLabelsReadAlike(t *testing.T) {
 		}
 	}
 }
+
+func TestOrderAndInitialsOfOddNames(t *testing.T) {
+	odd := Contact{First: "AFX", Last: "(Amir)", Name: "AFX (Amir)"}
+	if odd.sortKey(true) != "afx (amir)" || odd.Initials() != "AA" {
+		t.Fatalf("%q %q", odd.sortKey(true), odd.Initials())
+	}
+	num := Contact{Name: "+31 6 1234"}
+	persian := Contact{First: "علی", Last: "رضایی", Name: "علی رضایی"}
+	if bucket(num.sortKey(true)) != 2 || bucket(persian.sortKey(true)) != 1 || bucket("ahmadi") != 0 || num.Initials() != "#" {
+		t.Fatal("buckets: Latin, then other scripts, then the rest")
+	}
+}

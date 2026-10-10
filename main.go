@@ -5,13 +5,17 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	tea "github.com/charmbracelet/bubbletea"
 	"io"
 	"os"
 	"strings"
+	"time"
 
+	"github.com/charmbracelet/lipgloss"
 	"gitlab.com/koushamad/tuikit/account"
 	"gitlab.com/koushamad/tuikit/auth"
 	"gitlab.com/koushamad/tuikit/dav"
+	"gitlab.com/koushamad/tuikit/ui"
 	"golang.org/x/term"
 )
 
@@ -224,7 +228,23 @@ func configCmd(args []string) error {
 }
 
 func runWindow() error {
-	return errors.New("the window comes next; see contui help for the commands")
+	if !term.IsTerminal(int(os.Stdout.Fd())) {
+		return errors.New("the window needs a terminal; see contui help for the commands")
+	}
+	cfg, err := loadConfig()
+	if err != nil {
+		return err
+	}
+	mode := ui.Colors256
+	switch {
+	case os.Getenv("NO_COLOR") != "":
+		mode = ui.ColorsOff
+	case strings.Contains(os.Getenv("COLORTERM"), "truecolor") || strings.Contains(os.Getenv("COLORTERM"), "24bit"):
+		mode = ui.ColorsTrue
+	}
+	m := newModel(cfg, time.Now, mode, lipgloss.HasDarkBackground())
+	_, err = tea.NewProgram(m, tea.WithAltScreen(), tea.WithMouseCellMotion()).Run()
+	return err
 }
 
 func printCommandHelp(w io.Writer, name string) error {

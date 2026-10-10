@@ -173,7 +173,13 @@ func contacts(s *Store, byLast bool) []Contact {
 		people[i].Groups = member[people[i].Book+"#"+people[i].UID]
 		sort.Strings(people[i].Groups)
 	}
-	sort.SliceStable(people, func(i, j int) bool { return people[i].sortKey(byLast) < people[j].sortKey(byLast) })
+	sort.SliceStable(people, func(i, j int) bool {
+		ki, kj := people[i].sortKey(byLast), people[j].sortKey(byLast)
+		if bi, bj := bucket(ki), bucket(kj); bi != bj {
+			return bi < bj
+		}
+		return ki < kj
+	})
 	return people
 }
 
