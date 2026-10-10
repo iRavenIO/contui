@@ -9,7 +9,7 @@ require (
 	github.com/emersion/go-vcard v0.1.0
 	github.com/mattn/go-runewidth v0.0.31
 	github.com/zalando/go-keyring v0.2.8
-	gitlab.com/koushamad/tuikit v0.0.0-00010101000000-000000000000
+	gitlab.com/koushamad/tuikit v0.0.0-20261010220222-f8f712e26a63
 	golang.org/x/term v0.47.0
 )
 
@@ -37,5 +37,3 @@ require (
 	golang.org/x/sys v0.49.0 // indirect
 	golang.org/x/text v0.3.8 // indirect
 )
-
-replace gitlab.com/koushamad/tuikit => ../tuikit
