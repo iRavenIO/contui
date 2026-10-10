@@ -188,6 +188,13 @@ func cleanLabel(s string) string {
 			return "iPhone"
 		}
 	}
+	// A known label written another way (Google's "Mobile") reads as the type.
+	switch l := strings.ToLower(strings.TrimSpace(s)); l {
+	case "mobile", "home", "work", "main", "other", "fax", "pager", "school":
+		return l
+	case "iphone":
+		return "iPhone"
+	}
 	return s
 }
 

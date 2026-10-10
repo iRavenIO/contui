@@ -120,3 +120,11 @@ func TestNewCard(t *testing.T) {
 		t.Fatalf("a company card: %+v", c)
 	}
 }
+
+func TestLabelsReadAlike(t *testing.T) {
+	for in, want := range map[string]string{"Mobile": "mobile", "_$!<Mobile>!$_": "mobile", "WORK": "work", "iPhone": "iPhone", "old number": "old number"} {
+		if got := cleanLabel(in); got != want {
+			t.Errorf("%q: %q", in, got)
+		}
+	}
+}
