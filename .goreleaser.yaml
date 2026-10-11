@@ -1,0 +1,98 @@
+version: 2
+project_name: contui
+
+builds:
+  - env: [CGO_ENABLED=0, 'GOOGLE_CLIENT_ID={{ if index .Env "GOOGLE_CLIENT_ID" }}{{ .Env.GOOGLE_CLIENT_ID }}{{ end }}', 'GOOGLE_CLIENT_SECRET={{ if index .Env "GOOGLE_CLIENT_SECRET" }}{{ .Env.GOOGLE_CLIENT_SECRET }}{{ end }}']
+    goos: [linux, darwin]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Tag }} -X gitlab.com/koushamad/tuikit/auth.GoogleClientID={{ .Env.GOOGLE_CLIENT_ID }} -X gitlab.com/koushamad/tuikit/auth.GoogleClientSecret={{ .Env.GOOGLE_CLIENT_SECRET }}"]
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, README.md]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude: ["^Merge "]
+
+nfpms:
+  - package_name: contui
+    vendor: kousha
+    maintainer: kousha <kousha@iraven.io>
+    homepage: https://gitlab.com/koushamad/contui
+    description: "Contacts in the terminal: iCloud and Google, like Apple Contacts"
+    license: MIT
+    formats: [deb, rpm, apk, archlinux]
+    file_name_template: "{{ .ConventionalFileName }}"
+    contents:
+      - src: LICENSE
+        dst: /usr/share/licenses/contui/LICENSE
+    # Signed when the release pipeline has the keys (see koushamad/packages).
+    rpm:
+      signature:
+        key_file: '{{ if isEnvSet "GPG_KEY_FILE" }}{{ .Env.GPG_KEY_FILE }}{{ end }}'
+    apk:
+      signature:
+        key_file: '{{ if isEnvSet "APK_KEY_FILE" }}{{ .Env.APK_KEY_FILE }}{{ end }}'
+        key_name: koushamad-packages
+
+homebrew_casks:
+  - name: contui
+    homepage: https://gitlab.com/koushamad/contui
+    description: "Contacts in the terminal: iCloud and Google, like Apple Contacts"
+    license: MIT
+    repository:
+      owner: koushamad
+      name: homebrew-tap
+      git:
+        url: git@gitlab.com:koushamad/homebrew-tap.git
+        private_key: '{{ index .Env "TAP_SSH_KEY" }}'
+    commit_author:
+      name: kousha
+      email: kousha@iraven.io
+    skip_upload: '{{ if isEnvSet "TAP_SSH_KEY" }}false{{ else }}true{{ end }}'
+    # The binaries are not signed by Apple, so clear the download quarantine.
+    # Homebrew 7 wants the declarative postflight_steps, which GoReleaser
+    # 2.18 cannot generate yet, hence the custom block.
+    custom_block: |
+      postflight_steps do
+        on_macos do
+          run "/usr/bin/xattr",
+              args:           ["-dr", "com.apple.quarantine", "contui"],
+              chdir:          ".",
+              writable_paths: ["contui"],
+              must_succeed:   false
+        end
+      end
+
+aurs:
+  - name: contui-bin
+    homepage: https://gitlab.com/koushamad/contui
+    description: "Contacts in the terminal: iCloud and Google, like Apple Contacts"
+    license: MIT
+    maintainers: ["kousha <kousha@iraven.io>"]
+    private_key: '{{ index .Env "AUR_SSH_KEY" }}'
+    git_url: ssh://aur@aur.archlinux.org/contui-bin.git
+    commit_author:
+      name: kousha
+      email: kousha@iraven.io
+    skip_upload: '{{ if isEnvSet "AUR_SSH_KEY" }}false{{ else }}true{{ end }}'
+    package: |-
+      install -Dm755 "./contui" "${pkgdir}/usr/bin/contui"
+      install -Dm644 "./LICENSE" "${pkgdir}/usr/share/licenses/contui/LICENSE"
+
+release:
+  gitlab:
+    owner: koushamad
+    name: contui
+
+gitlab_urls:
+  use_job_token: true
+  use_package_registry: true
