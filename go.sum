@@ -60,6 +60,8 @@ gitlab.com/koushamad/tuikit v0.0.0-20261010220222-f8f712e26a63 h1:O30N1TqUAS6d4X
 gitlab.com/koushamad/tuikit v0.0.0-20261010220222-f8f712e26a63/go.mod h1:33f6zB/zZ/30Xl+T00WpFBEv86xlogdJUR9vry0MPdw=
 gitlab.com/koushamad/tuikit v0.0.0-20261017133039-79b7b15734a6 h1:yJ1QAvs1QTmfEWGQUCRuMWbKaAdT53yJHe1AtfixsS8=
 gitlab.com/koushamad/tuikit v0.0.0-20261017133039-79b7b15734a6/go.mod h1:33f6zB/zZ/30Xl+T00WpFBEv86xlogdJUR9vry0MPdw=
+gitlab.com/koushamad/tuikit v0.0.0-20261017210325-9f0e7ab24cc9 h1:zNIX1KVK7OqGBcLpVsOLUIfURuI3w22cbOYrBssB/8k=
+gitlab.com/koushamad/tuikit v0.0.0-20261017210325-9f0e7ab24cc9/go.mod h1:33f6zB/zZ/30Xl+T00WpFBEv86xlogdJUR9vry0MPdw=
 golang.org/x/exp v0.0.0-20231006140011-7918f672742d h1:jtJma62tbqLibJ5sFQz8bKtEM8rJBtfilJ2qTU199MI=
 golang.org/x/exp v0.0.0-20231006140011-7918f672742d/go.mod h1:ldy0pHrwJyGW56pPQzzkH36rKxoZW1tw7ZJpeKx+hdo=
 golang.org/x/oauth2 v0.37.0 h1:JUlcxA8oAtauLfiH8FX2/FkAWHAdi0QtGCGc+hofE98=

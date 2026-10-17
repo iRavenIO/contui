@@ -9,7 +9,7 @@ require (
 	github.com/emersion/go-vcard v0.1.0
 	github.com/mattn/go-runewidth v0.0.31
 	github.com/zalando/go-keyring v0.2.8
-	gitlab.com/koushamad/tuikit v0.0.0-20261017133039-79b7b15734a6
+	gitlab.com/koushamad/tuikit v0.0.0-20261017210325-9f0e7ab24cc9
 	golang.org/x/term v0.47.0
 )
 
