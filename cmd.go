@@ -486,6 +486,13 @@ func (a *app) cmdAdd(args []string) error {
 	if err != nil {
 		return err
 	}
+	where := account.List(a.cfg.Accounts).Label(book.Account)
+	if book.Name != "" {
+		where += " (" + book.Name + ")"
+	}
+	if err := gate(addAction(d, strings.TrimSpace(fn+" "+ln), where, book.Href)); err != nil {
+		return err
+	}
 	uid, data, err := newCardData(d)
 	if err != nil {
 		return err
@@ -604,6 +611,9 @@ func (a *app) cmdEdit(args []string) error {
 	if len(addEmail) > 0 || len(rmEmail) > 0 {
 		d.Emails, d.SetEmails = editList(c.Emails, labeled(addEmail, "home"), rmEmail, strings.ToLower), true
 	}
+	if err := gate(editAction(c, d)); err != nil {
+		return err
+	}
 	if err := a.queueEdit(s, c, d); err != nil {
 		return err
 	}
@@ -686,6 +696,9 @@ func (a *app) cmdDelete(args []string) error {
 		if v := strings.ToLower(strings.TrimSpace(ans)); v != "y" && v != "yes" {
 			return errors.New("not deleted")
 		}
+	}
+	if err := gate(deleteAction(c)); err != nil {
+		return err
 	}
 	b := s.Collection(c.Book)
 	s.Queue(Change{Op: "delete", Collection: b.Href, Href: c.Href, ETag: b.Objects[c.Href].ETag, Title: c.Name})
